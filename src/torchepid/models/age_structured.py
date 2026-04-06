@@ -128,7 +128,7 @@ def stochastic_seirD_age_structure(
         inf = int(I0 / nage)
         I[0, k] = float(int(inf / 2))
         E[0, k] = float(int(inf / 2))
-        S[0, k] = Nk[k] - I[0, k]
+        S[0, k] = Nk[k] - I[0, k] - E[0, k]
 
     # simulate
     for t in range(1, T):
@@ -149,21 +149,21 @@ def stochastic_seirD_age_structure(
 
             new_infectious_k = torch.distributions.Binomial(
                 total_count=E[t - 1, k],
-                probs=torch.tensor(eps, dtype=torch.float64).clamp(0.0, 1.0),
+                probs=torch.as_tensor(eps, dtype=torch.float64).clamp(0.0, 1.0),
             ).sample()
 
             leaving_rate = mu * (1.0 - ifr[k]) + mu * ifr[k]
             leaving_rate_clamped = min(leaving_rate, 1.0)
             leaving_I_k = torch.distributions.Binomial(
                 total_count=I[t - 1, k],
-                probs=torch.tensor(leaving_rate_clamped, dtype=torch.float64),
+                probs=torch.as_tensor(leaving_rate_clamped, dtype=torch.float64),
             ).sample()
 
             if leaving_I_k > 0:
                 p_recover = mu * (1.0 - ifr[k]) / (mu * (1.0 - ifr[k]) + mu * ifr[k])
                 new_recovered_k = torch.distributions.Binomial(
                     total_count=leaving_I_k,
-                    probs=torch.tensor(p_recover, dtype=torch.float64).clamp(0.0, 1.0),
+                    probs=torch.as_tensor(p_recover, dtype=torch.float64).clamp(0.0, 1.0),
                 ).sample()
             else:
                 new_recovered_k = torch.tensor(0.0, dtype=torch.float64)
@@ -173,11 +173,11 @@ def stochastic_seirD_age_structure(
             p_d1 = min(1.0 / (Delta / 2.0), 1.0)
             new_D1_k = torch.distributions.Binomial(
                 total_count=D0[t - 1, k],
-                probs=torch.tensor(p_d1, dtype=torch.float64),
+                probs=torch.as_tensor(p_d1, dtype=torch.float64),
             ).sample()
             new_D2_k = torch.distributions.Binomial(
                 total_count=D1[t - 1, k],
-                probs=torch.tensor(p_d1, dtype=torch.float64),
+                probs=torch.as_tensor(p_d1, dtype=torch.float64),
             ).sample()
 
             S_next[k] = S[t - 1, k] - new_exposed_k
