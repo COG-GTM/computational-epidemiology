@@ -1,0 +1,56 @@
+# Databricks Asset Bundle / dbx configuration for torchepid CI/CD.
+#
+# Usage:
+#   databricks bundle deploy --target dev
+#   databricks bundle run covid19_italy_pipeline --target dev
+
+bundle:
+  name: torchepid
+
+workspace:
+  host: ${DATABRICKS_HOST}
+
+targets:
+  dev:
+    default: true
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/torchepid-dev
+    resources:
+      jobs:
+        covid19_italy_pipeline:
+          name: "[DEV] COVID-19 Italy Calibration Pipeline"
+          tasks:
+            - task_key: run_pipeline
+              notebook_task:
+                notebook_path: ../notebooks/databricks/covid19_italy_pipeline.py
+              new_cluster:
+                spark_version: "13.3.x-scala2.12"
+                node_type_id: "i3.xlarge"
+                num_workers: 4
+                spark_conf:
+                  spark.databricks.delta.preview.enabled: "true"
+                custom_tags:
+                  project: "torchepid"
+
+  prod:
+    workspace:
+      root_path: /Workspace/Shared/torchepid-prod
+    resources:
+      jobs:
+        covid19_italy_pipeline:
+          name: "[PROD] COVID-19 Italy Calibration Pipeline"
+          schedule:
+            quartz_cron_expression: "0 0 6 ? * MON"
+            timezone_id: "UTC"
+          tasks:
+            - task_key: run_pipeline
+              notebook_task:
+                notebook_path: ../notebooks/databricks/covid19_italy_pipeline.py
+              new_cluster:
+                spark_version: "13.3.x-scala2.12"
+                node_type_id: "i3.xlarge"
+                num_workers: 8
+                spark_conf:
+                  spark.databricks.delta.preview.enabled: "true"
+                custom_tags:
+                  project: "torchepid"
