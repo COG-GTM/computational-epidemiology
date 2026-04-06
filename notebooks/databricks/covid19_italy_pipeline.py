@@ -58,8 +58,8 @@ df_deaths = df_deaths.dropna(subset=["new_deaths"])
 df_google = loader.load_google_mobility(country="italy")
 df_google["date"] = pd.to_datetime(df_google["date"])
 df_google = df_google.loc[
-    (df_google["date"] >= datetime(2020, 2, 15))
-    & (df_google["date"] <= datetime(2020, 8, 1))
+    (df_google["date"] >= df_deaths["date"].min())
+    & (df_google["date"] <= df_deaths["date"].max())
 ]
 
 # National-level mobility reduction

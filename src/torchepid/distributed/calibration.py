@@ -260,8 +260,12 @@ class SparkABCSMC:
         epsilons: List[float] = []
         acceptance_rates: List[float] = []
 
+        if max_populations < 1:
+            raise ValueError("max_populations must be >= 1")
+
         # Generation 0 – sample from prior
         proposals = _sample_from_prior(self.prior, size=pop_size, rng=self.rng)
+        accepted_particles = proposals  # fallback if loop exits without accepting
         weights: Optional[np.ndarray] = None  # uniform for gen-0
 
         for gen in range(max_populations):
