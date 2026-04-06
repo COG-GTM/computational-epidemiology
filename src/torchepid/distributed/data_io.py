@@ -139,7 +139,9 @@ class SparkDataLoader:
         Returns
         -------
         DataFrame
-            Columns include at least ``date`` and ``new_deaths``.
+            Columns include at least ``date`` and ``total_deaths``.
+            Callers should derive ``new_deaths`` via
+            ``df["new_deaths"] = df["total_deaths"].diff()`` if needed.
         """
         delta_table = f"{self.base_path}/covid_deaths/{country}"
         if self._delta_table_exists(delta_table):

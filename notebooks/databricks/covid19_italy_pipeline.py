@@ -50,6 +50,10 @@ df_deaths = loader.load_covid_deaths(country="italy")
 df_deaths["date"] = pd.to_datetime(df_deaths["date"])
 df_deaths = df_deaths.loc[df_deaths["date"] <= datetime(2020, 8, 1)]
 
+# Derive new_deaths from total_deaths (the CSV only has total_deaths)
+df_deaths["new_deaths"] = df_deaths["total_deaths"].diff()
+df_deaths = df_deaths.dropna(subset=["new_deaths"])
+
 # Google Mobility data
 df_google = loader.load_google_mobility(country="italy")
 df_google["date"] = pd.to_datetime(df_google["date"])
@@ -115,7 +119,7 @@ def stochastic_seirD_age_structure(
         inf = int(I0 / nage)
         I[0, k] = int(inf / 2)
         E[0, k] = int(inf / 2)
-        S[0, k] = Nk[k] - I[0, k]
+        S[0, k] = Nk[k] - I[0, k] - E[0, k]
 
     for t in np.arange(1, T, 1):
         S_n, E_n, I_n, R_n = S[t-1].copy(), E[t-1].copy(), I[t-1].copy(), R[t-1].copy()

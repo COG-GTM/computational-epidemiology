@@ -334,10 +334,12 @@ class SparkABCSMC:
             # Check convergence
             if epsilon <= min_epsilon:
                 logger.info("Reached min_epsilon=%.4f at generation %d", min_epsilon, gen)
+                proposals_bc.unpersist()
                 break
 
             if n_accepted < 2:
                 logger.warning("Too few accepted particles (%d) – stopping.", n_accepted)
+                proposals_bc.unpersist()
                 break
 
             # Compute uniform weights for accepted set (importance weights
